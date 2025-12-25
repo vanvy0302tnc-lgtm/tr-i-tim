@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Realistic 3D Christmas Tree</title>
+<style>
+  body { margin:0; overflow:hidden; background:#000; }
+  video {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+    width: 150px;
+    opacity: 0.25;
+  }
+</style>
+</head>
+<body>
+
+<video id="video" autoplay playsinline></video>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<script>
+/* ===== SCENE ===== */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 100);
+camera.position.set(0, 3, 10);
+
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+
+/* ===== LIGHT ===== */
+scene.add(new THREE.AmbientLight(0xaaaaaa));
+const light = new THREE.PointLight(0xffffff, 1.2);
+light.position.set(5,10,5);
+scene.add(light);
+
+/* ===== TREE GROUP ===== */
+const tree = new THREE.Group();
+scene.add(tree);
+
+/* ===== TREE BODY (LAYERS) ===== */
+const leafMat = new THREE.MeshStandardMaterial({ color:0x0b5d1e });
+
+for(let i=0;i<6;i++){
+  const geo = new THREE.ConeGeometry(3 - i*0.45, 3, 32);
+  const cone = new THREE.Mesh(geo, leafMat);
+  cone.position.y = i * 1.4;
+  tree.add(cone);
+}
+
+/* ===== TRUNK ===== */
+const trunk = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.4,0.5,2),
+  new THREE.MeshStandardMaterial({ color:0x5a3a1a })
+);
+trunk.position.y = -1;
+tree.add(trunk);
+
+/* ===== ORNAMENTS ===== */
+const ornaments = [];
+for(let i=0;i<60;i++){
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.12,16,16),
+    new THREE.MeshStandardMaterial({
+      color: new THREE.Color(`hsl(${Math.random()*360},80%,60%)`)
+    })
+  );
+  const r = Math.random()*2.5;
+  const a = Math.random()*Math.PI*2;
+  const y = Math.random()*6;
+
+  ball.position.set(
+    Math.cos(a)*r,
+    y,
+    Math.sin(a)*r
+  );
+  ornaments.push(ball);
+  tree.add(ball);
+}
+
+/* ===== STAR ===== */
+const starGeo = new THREE.OctahedronGeometry(0.5);
+const starMat = new THREE.MeshStandardMaterial({
+  color:0xffd700,
+  emissive:0xffd700,
+  emissiveIntensity:1
+});
+const star = new THREE.Mesh(starGeo, starMat);
+star.position.y = 6.8;
+tree.add(star);
+
+/* ===== HAND CONTROL ===== */
+let sc
